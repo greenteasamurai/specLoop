@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "command": "node .claude/hooks/check-spec.js"
+      }
+    ]
+  }
+}
