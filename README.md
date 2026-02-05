@@ -133,7 +133,7 @@ A pre-tool hook **blocks code changes** until PROJECT.md exists and is finalized
 
 | Mode | Behavior |
 |------|----------|
-| `ask` (default) | Block, but allow "skip spec" bypass |
+| `ask` (default) | Block, but allow bypass via `.spec-loop-skip` file |
 | `block` | Hard block, no bypass allowed |
 | `warn` | Show warning but proceed |
 | `off` | Disable enforcement |

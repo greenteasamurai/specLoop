@@ -13,7 +13,7 @@ This project uses the **Spec-Loop Method** for AI-assisted development.
 spec-loop-enforcement: ask
 
 **Enforcement modes:**
-- `ask` (default) - Block but allow "skip spec" bypass
+- `ask` (default) - Block but allow bypass via `.spec-loop-skip` file
 - `block` - Hard block, no bypass allowed
 - `warn` - Show warning but allow code changes
 - `off` - Disable enforcement entirely
@@ -22,7 +22,7 @@ spec-loop-enforcement: ask
 
 A hook checks for `PROJECT.md` with `STATUS: FINALIZED` before allowing code changes.
 
-**When blocked (ask mode):** If the user's message contains "skip spec", proceed anyway.
+**When blocked (ask mode):** Create a `.spec-loop-skip` file in the project root to bypass. Delete it when ready to enforce again.
 
 **When blocked (block mode):** User must create the spec first, no bypass.
 

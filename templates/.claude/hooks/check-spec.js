@@ -35,10 +35,16 @@ const EXEMPT_PATTERNS = [
 ];
 
 const CONFIG_FILE = '.spec-loop-config';
+const SKIP_FILE = '.spec-loop-skip';
 const DEFAULT_MODE = 'ask';
 
 function isExempt(filePath) {
   return EXEMPT_PATTERNS.some(pattern => pattern.test(filePath));
+}
+
+function isSkipEnabled(cwd) {
+  const skipPath = join(cwd, SKIP_FILE);
+  return existsSync(skipPath);
 }
 
 function getEnforcementMode(cwd) {
@@ -142,14 +148,20 @@ Proceeding anyway (enforcement mode: warn)
   }
 
   if (mode === 'ask') {
-    // Block but tell user they can bypass with "skip spec"
+    // Check if skip file exists
+    if (isSkipEnabled(cwd)) {
+      console.error(`Skipping spec check (.spec-loop-skip file found)`);
+      process.exit(0);
+    }
+
+    // Block but tell user they can bypass by creating skip file
     console.error(`BLOCKED: ${issue}
 
 The Spec-Loop Method requires a project specification before writing code.
 
 Options:
   1. ${suggestion} (recommended)
-  2. Type "skip spec" in your message to bypass this check
+  2. Create a .spec-loop-skip file to bypass this check
 
 To change enforcement mode, add to CLAUDE.md:
   spec-loop-enforcement: warn   (show warning only)

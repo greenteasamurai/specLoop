@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
-import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, copyFileSync, readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const TEMPLATES_DIR = join(__dirname, '..', 'templates');
+const PACKAGE_JSON = join(__dirname, '..', 'package.json');
 
 const COLORS = {
   reset: '\x1b[0m',
@@ -38,6 +39,11 @@ function logError(message) {
   log(`✗ ${message}`, 'red');
 }
 
+function showVersion() {
+  const pkg = JSON.parse(readFileSync(PACKAGE_JSON, 'utf-8'));
+  console.log(`spec-loop v${pkg.version}`);
+}
+
 function showHelp() {
   console.log(`
 ${COLORS.bright}spec-loop${COLORS.reset} - The Spec-Loop Method for AI-assisted development
@@ -49,6 +55,7 @@ ${COLORS.bright}COMMANDS${COLORS.reset}
   init          Initialize Spec-Loop in current directory
   init --force  Overwrite existing files
   help          Show this help message
+  version       Show version number
 
 ${COLORS.bright}WHAT IT CREATES${COLORS.reset}
   CLAUDE.md                    Agent instructions with Spec-Loop methodology
@@ -62,7 +69,7 @@ ${COLORS.bright}EXAMPLES${COLORS.reset}
   npx spec-loop help           # Show help
 
 ${COLORS.bright}LEARN MORE${COLORS.reset}
-  https://github.com/YOUR_USERNAME/spec-loop
+  https://github.com/greenteasamurai/spec-loop
 `);
 }
 
@@ -85,9 +92,14 @@ function copyTemplate(templateName, destPath, force = false) {
     mkdirSync(destDir, { recursive: true });
   }
 
-  copyFileSync(sourcePath, destPath);
-  logSuccess(`Created ${destPath}`);
-  return true;
+  try {
+    copyFileSync(sourcePath, destPath);
+    logSuccess(`Created ${destPath}`);
+    return true;
+  } catch (err) {
+    logError(`Failed to create ${destPath}: ${err.message}`);
+    return false;
+  }
 }
 
 function init(force = false) {
@@ -114,7 +126,7 @@ function init(force = false) {
   logInfo('2. Start Claude Code in this directory');
   logInfo('3. Use /spec or /loop commands to begin');
   console.log('');
-  log('Documentation: https://github.com/YOUR_USERNAME/spec-loop', 'cyan');
+  log('Documentation: https://github.com/greenteasamurai/spec-loop', 'cyan');
   console.log('');
 }
 
@@ -126,6 +138,11 @@ const force = args.includes('--force') || args.includes('-f');
 switch (command) {
   case 'init':
     init(force);
+    break;
+  case 'version':
+  case '--version':
+  case '-v':
+    showVersion();
     break;
   case 'help':
   case '--help':
